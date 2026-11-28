@@ -1,0 +1,20 @@
+{
+  "name": "stillup",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --stream dev",
+    "lint": "pnpm -r lint && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --if-present test",
+    "db:up": "docker compose up -d",
+    "db:migrate": "pnpm --filter @stillup/api exec prisma migrate dev"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

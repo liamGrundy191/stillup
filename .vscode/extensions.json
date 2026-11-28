@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "oxc.oxc-vscode",
+    "Prisma.prisma",
+    "vitest.explorer",
+    "ms-azuretools.vscode-containers",
+    "usernamehw.errorlens",
+    "humao.rest-client"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[prisma]": { "editor.defaultFormatter": "Prisma.prisma" },
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit",
+    "source.organizeImports": "explicit"
+  },
+  "files.eol": "\n",
+  "typescript.preferences.importModuleSpecifierEnding": "js",
+  "search.exclude": { "**/dist": true, "apps/api/src/generated": true, "pnpm-lock.yaml": true }
+}

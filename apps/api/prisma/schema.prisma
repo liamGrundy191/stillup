@@ -1,0 +1,69 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  monitors     Monitor[]
+}
+
+enum MonitorStatus {
+  UP
+  DOWN
+  PENDING
+}
+
+model Monitor {
+  id                  String        @id @default(cuid())
+  userId              String
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                String
+  url                 String
+  intervalSec         Int           @default(60) // min 30, enforced in the DTO
+  timeoutMs           Int           @default(10000)
+  isActive            Boolean       @default(true)
+  status              MonitorStatus @default(PENDING)
+  consecutiveFailures Int           @default(0)
+  nextCheckAt         DateTime      @default(now())
+  createdAt           DateTime      @default(now())
+  checks              Check[]
+  incidents           Incident[]
+
+  @@index([isActive, nextCheckAt])
+  @@index([userId])
+}
+
+model Check {
+  id             String   @id @default(cuid())
+  monitorId      String
+  monitor        Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  checkedAt      DateTime @default(now())
+  success        Boolean
+  statusCode     Int?
+  responseTimeMs Int?
+  error          String?
+
+  @@index([monitorId, checkedAt])
+  @@index([checkedAt]) // retention job deletes by age across all monitors
+}
+
+model Incident {
+  id         String    @id @default(cuid())
+  monitorId  String
+  monitor    Monitor   @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  startedAt  DateTime
+  resolvedAt DateTime?
+  cause      String? // e.g. "HTTP 503", "Timeout"
+
+  @@index([monitorId, startedAt])
+}
