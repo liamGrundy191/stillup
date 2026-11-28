@@ -1,0 +1,166 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.table th {
+  padding: var(--s2) var(--s4);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--s3) var(--s4);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.num {
+  text-align: right !important;
+}
+
+.row {
+  position: relative;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.row:hover {
+  background: var(--paper-sunk);
+}
+
+/* A down monitor's row sits in the down band. */
+.rowDOWN {
+  background: color-mix(in oklch, var(--down-field) 55%, var(--paper-raised));
+}
+
+.rowDOWN:hover {
+  background: var(--down-field);
+}
+
+.rowPAUSED .name,
+.rowPAUSED td {
+  color: var(--ink-soft);
+}
+
+.name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name a {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* Stretch the name link over the whole row so the row is one click target. */
+.name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.name a:focus-visible {
+  outline: none;
+}
+
+.name a:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.url {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 28ch;
+}
+
+.muted {
+  color: var(--ink-faint);
+}
+
+.low {
+  color: var(--down-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 48rem) {
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'status name name time'
+      'status strip strip strip'
+      'status last uptime uptime';
+    gap: var(--s1) var(--s3);
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .cStatus {
+    grid-area: status;
+    padding-top: 0.3em !important;
+  }
+  .cName {
+    grid-area: name;
+    min-width: 0;
+  }
+  .cStrip {
+    grid-area: strip;
+  }
+  .cChecked {
+    grid-area: time;
+  }
+  .cLast {
+    grid-area: last;
+    padding-right: var(--s4) !important;
+  }
+  .cUptime {
+    grid-area: uptime;
+  }
+  .cLast,
+  .cUptime {
+    text-align: left !important;
+  }
+  .cLast::before,
+  .cUptime::before {
+    content: attr(data-label) ' ';
+    color: var(--ink-soft);
+  }
+
+  .url {
+    max-width: none;
+  }
+}

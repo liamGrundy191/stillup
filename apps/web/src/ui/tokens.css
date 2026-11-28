@@ -1,0 +1,105 @@
+/*
+ * StillUp design tokens. Monitoring drawn as a vital-signs observation chart:
+ * chart-white ground, navy pen ink, and three score bands that carry every state.
+ * Components use only these variables, never raw colours.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Ground and ink */
+  --paper: oklch(0.985 0.004 250);
+  --paper-raised: oklch(1 0 0);
+  --paper-sunk: oklch(0.96 0.007 250);
+  --rule: oklch(0.89 0.012 250);
+  --rule-strong: oklch(0.79 0.018 255);
+  --ink: oklch(0.27 0.06 262);
+  --ink-soft: oklch(0.44 0.045 262);
+  --ink-faint: oklch(0.54 0.035 262);
+
+  /* Shell band */
+  --shell: oklch(0.28 0.075 263);
+  --shell-rule: oklch(0.38 0.07 263);
+  --on-shell: oklch(0.97 0.01 250);
+  --on-shell-soft: oklch(0.83 0.035 255);
+
+  /* Pen: primary actions, links, plotted line */
+  --pen: oklch(0.44 0.14 262);
+  --pen-strong: oklch(0.37 0.13 262);
+  --on-pen: oklch(0.99 0 0);
+  --focus: oklch(0.6 0.17 255);
+
+  /* Score bands. -field fills a cell, -edge outlines and plots it, -ink is text on paper. */
+  --up-field: oklch(0.94 0.045 165);
+  --up-edge: oklch(0.56 0.11 162);
+  --up-ink: oklch(0.42 0.09 162);
+  --warn-field: oklch(0.95 0.06 88);
+  --warn-edge: oklch(0.7 0.13 78);
+  --warn-ink: oklch(0.46 0.1 70);
+  --down-field: oklch(0.93 0.05 25);
+  --down-edge: oklch(0.57 0.19 27);
+  --down-ink: oklch(0.47 0.17 27);
+  --idle-field: oklch(0.95 0.005 260);
+  --idle-edge: oklch(0.7 0.015 260);
+
+  /* Type */
+  --font-ui: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-figure: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --figure-size: 0.875rem; /* every number in the app is set at this one size */
+
+  /* Space (4px base) */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+
+  --radius: 2px;
+  --page-max: 72rem;
+  --shadow-lift: 0 1px 2px oklch(0.27 0.06 262 / 0.08), 0 8px 24px oklch(0.27 0.06 262 / 0.1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: oklch(0.19 0.02 262);
+    --paper-raised: oklch(0.23 0.025 262);
+    --paper-sunk: oklch(0.165 0.018 262);
+    --rule: oklch(0.31 0.025 262);
+    --rule-strong: oklch(0.41 0.03 262);
+    --ink: oklch(0.94 0.012 250);
+    --ink-soft: oklch(0.79 0.02 255);
+    --ink-faint: oklch(0.68 0.02 255);
+
+    --shell: oklch(0.24 0.055 263);
+    --shell-rule: oklch(0.33 0.05 263);
+    --on-shell: oklch(0.95 0.01 250);
+    --on-shell-soft: oklch(0.78 0.025 255);
+
+    --pen: oklch(0.72 0.12 258);
+    --pen-strong: oklch(0.8 0.1 258);
+    --on-pen: oklch(0.17 0.03 262);
+    --focus: oklch(0.75 0.14 255);
+
+    --up-field: oklch(0.3 0.05 165);
+    --up-edge: oklch(0.72 0.12 162);
+    --up-ink: oklch(0.8 0.11 162);
+    --warn-field: oklch(0.32 0.055 80);
+    --warn-edge: oklch(0.78 0.13 80);
+    --warn-ink: oklch(0.85 0.11 82);
+    --down-field: oklch(0.31 0.07 25);
+    --down-edge: oklch(0.7 0.17 25);
+    --down-ink: oklch(0.8 0.13 25);
+    --idle-field: oklch(0.26 0.015 262);
+    --idle-edge: oklch(0.5 0.02 262);
+
+    --shadow-lift: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px oklch(0 0 0 / 0.35);
+  }
+}

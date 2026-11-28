@@ -1,0 +1,95 @@
+.field {
+  display: grid;
+  gap: var(--s1);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.control {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--s3);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  transition: border-color 120ms var(--ease-out);
+}
+
+.control::placeholder {
+  color: var(--ink-faint);
+}
+
+.control:hover {
+  border-color: var(--ink-soft);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--down-edge);
+  box-shadow: inset 0 0 0 1px var(--down-edge);
+}
+
+select.control {
+  appearance: none;
+  padding-right: var(--s6);
+}
+
+/* Chevron drawn in CSS so it follows the theme. */
+.selectWrap {
+  position: relative;
+}
+
+.selectWrap::after {
+  content: '';
+  position: absolute;
+  right: var(--s4);
+  top: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.error {
+  display: flex;
+  gap: var(--s1);
+  align-items: baseline;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--down-ink);
+}
+
+.formError {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  padding: var(--s3) var(--s4);
+  background: var(--down-field);
+  border: 1px solid var(--down-edge);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.formError svg {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--down-ink);
+}

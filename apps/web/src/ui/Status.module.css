@@ -1,0 +1,114 @@
+/* State is carried by form as well as colour:
+   up = solid edge, pending = dashed, down = doubled edge, paused = struck through. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.mark {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 1px;
+  border: 1.5px solid;
+}
+
+.UP {
+  color: var(--up-ink);
+}
+.UP .mark {
+  background: var(--up-field);
+  border-color: var(--up-edge);
+}
+
+.PENDING {
+  color: var(--warn-ink);
+}
+.PENDING .mark {
+  background: var(--warn-field);
+  border-color: var(--warn-edge);
+  border-style: dashed;
+}
+
+.DOWN {
+  color: var(--down-ink);
+}
+.DOWN .mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0.125rem;
+  background: var(--down-edge);
+  border-color: var(--down-edge);
+  outline: 1.5px solid var(--down-edge);
+  outline-offset: 1.5px;
+}
+
+.PAUSED {
+  color: var(--ink-soft);
+}
+.PAUSED .mark {
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--idle-edge) calc(50% - 1px),
+      var(--idle-edge) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    var(--idle-field);
+  border-color: var(--idle-edge);
+}
+
+/* Readings strip: one ruled cell per check, oldest left, newest right. */
+.strip {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 0.4375rem;
+  gap: 2px;
+  height: 1.375rem;
+  padding: 3px;
+  background: var(--paper-sunk);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.cell {
+  border-radius: 1px;
+}
+
+.ok {
+  background: var(--up-field);
+  box-shadow: inset 0 0 0 1px var(--up-edge);
+}
+
+.fail {
+  background: var(--down-edge);
+}
+
+/* The third failure in a row: the point where an incident opens. */
+.escalation {
+  margin-block: -5px;
+  outline: 2px solid var(--down-edge);
+  outline-offset: 1px;
+}
+
+.empty {
+  box-shadow: inset 0 0 0 1px var(--idle-edge);
+  opacity: 0.5;
+}
+
+/* The one authored motion: the newest reading lands in its cell. */
+.new {
+  transform-origin: bottom;
+  animation: land 700ms var(--ease-out);
+}
+
+@keyframes land {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0.3;
+  }
+}

@@ -1,0 +1,186 @@
+/* Stats: ruled cells in one row, like the totals row of a chart. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  margin: 0;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.stat {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s3) var(--s4);
+  border-right: 1px solid var(--rule);
+}
+
+.stat:last-child {
+  border-right: 0;
+}
+
+.stat dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.stat dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.stat .unit {
+  margin-left: 0.25em;
+  font-family: var(--font-ui);
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.toneDOWN dd {
+  color: var(--down-ink);
+}
+
+.toneUP dd {
+  color: var(--up-ink);
+}
+
+/* Segmented control: radio buttons dressed as one ruled strip. */
+.segmented {
+  display: inline-flex;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper-sunk);
+}
+
+.segment {
+  position: relative;
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  display: block;
+  padding: var(--s1) var(--s3);
+  border-radius: 1px;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  transition:
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out);
+}
+
+.segment input:hover + span {
+  color: var(--ink);
+}
+
+.segment input:checked + span {
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--rule-strong);
+}
+
+.segment input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Confirm dialog (native <dialog>: focus trap and Esc come free). */
+.dialog {
+  width: min(calc(100% - 2rem), 28rem);
+  padding: 0;
+  background: var(--paper-raised);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lift);
+}
+
+.dialog::backdrop {
+  background: oklch(0.2 0.04 262 / 0.45);
+}
+
+.dialog[open] {
+  animation: rise 220ms var(--ease-out);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.dialogBody {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s5);
+}
+
+.dialogBody h2 {
+  font-size: var(--text-lg);
+}
+
+.dialogBody p {
+  color: var(--ink-soft);
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: var(--s3) var(--s5);
+  background: var(--paper-sunk);
+  border-top: 1px solid var(--rule);
+}
+
+/* Incident record: nothing disappears, it resolves. */
+.incidents {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.incidents th {
+  padding: var(--s2) var(--s4);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  text-align: left;
+}
+
+.incidents td {
+  padding: var(--s3) var(--s4);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--rule);
+}
+
+.incidents tr:last-child td {
+  border-bottom: 0;
+}
+
+.ongoing td {
+  background: color-mix(in oklch, var(--down-field) 55%, var(--paper-raised));
+}
+
+.ongoingLabel {
+  color: var(--down-ink);
+  font-weight: 700;
+}
+
+.resolvedLabel {
+  color: var(--up-ink);
+}

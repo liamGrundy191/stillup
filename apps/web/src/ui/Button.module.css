@@ -1,0 +1,95 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 2.5rem;
+  padding: 0 var(--s4);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease-out),
+    border-color 120ms var(--ease-out),
+    color 120ms var(--ease-out);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sm {
+  min-height: 2rem;
+  padding: 0 var(--s3);
+}
+
+.primary {
+  background: var(--pen);
+  color: var(--on-pen);
+}
+.primary:hover:not(:disabled) {
+  background: var(--pen-strong);
+  color: var(--on-pen);
+}
+
+.secondary {
+  background: var(--paper-raised);
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+.secondary:hover:not(:disabled) {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--pen);
+}
+.ghost:hover:not(:disabled) {
+  background: var(--paper-sunk);
+  color: var(--pen-strong);
+}
+
+.danger {
+  background: var(--paper-raised);
+  border-color: var(--down-edge);
+  color: var(--down-ink);
+}
+.danger:hover:not(:disabled) {
+  background: var(--down-field);
+  color: var(--down-ink);
+}
+
+.dangerSolid {
+  background: var(--down-edge);
+  color: var(--on-pen);
+}
+.dangerSolid:hover:not(:disabled) {
+  background: var(--down-ink);
+  color: var(--on-pen);
+}
+
+/* For actions inside the navy shell band. */
+.shell {
+  background: transparent;
+  border-color: var(--shell-rule);
+  color: var(--on-shell);
+}
+.shell:hover:not(:disabled) {
+  background: var(--shell-rule);
+  color: var(--on-shell);
+}
+
+.icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
