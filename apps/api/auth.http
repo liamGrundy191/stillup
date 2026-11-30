@@ -1,0 +1,23 @@
+# REST Client: run top to bottom. Change the email to register again.
+@base = http://localhost:3000/api/auth
+
+### Register (201, sets the session cookie)
+POST {{base}}/register
+Content-Type: application/json
+
+{ "email": "  Demo@Example.com ", "password": "correct-horse" }
+
+### Login (200, replaces the session cookie)
+POST {{base}}/login
+Content-Type: application/json
+
+{ "email": "demo@example.com", "password": "correct-horse" }
+
+### Me (200 with the cookie)
+GET {{base}}/me
+
+### Logout (204, deletes the session)
+POST {{base}}/logout
+
+### Me again (401)
+GET {{base}}/me

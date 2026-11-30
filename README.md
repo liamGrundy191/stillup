@@ -25,4 +25,4 @@ Before pushing: `pnpm lint && pnpm typecheck && pnpm test`.
 One Railway service serves both the API (`/api`) and the built React app, with a Railway Postgres next to it.
 
 - Build: `pnpm build` · Start: `pnpm start` (runs `prisma migrate deploy`, then the API)
-- Variables: `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`
+- Variables: `DATABASE_URL`, `NODE_ENV=production`
