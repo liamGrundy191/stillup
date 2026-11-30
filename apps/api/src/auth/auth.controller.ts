@@ -38,9 +38,11 @@ export class AuthController {
   @HttpCode(200)
   async login(
     @Body({ schema: credentialsSchema }) body: Credentials,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     const user = await this.auth.login(body);
+    await this.endSession(req);
     await this.startSession(res, user.id);
     return user;
   }
@@ -50,8 +52,7 @@ export class AuthController {
   @Post('logout')
   @HttpCode(204)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const token: unknown = req.cookies?.[SESSION_COOKIE];
-    if (typeof token === 'string') await this.sessions.delete(token);
+    await this.endSession(req);
     res.clearCookie(SESSION_COOKIE, cookieOptions);
   }
 
@@ -59,6 +60,11 @@ export class AuthController {
   @Get('me')
   me(@CurrentUser() user: PublicUser) {
     return user;
+  }
+
+  private async endSession(req: Request) {
+    const token: unknown = req.cookies?.[SESSION_COOKIE];
+    if (typeof token === 'string') await this.sessions.delete(token);
   }
 
   private async startSession(res: Response, userId: string) {

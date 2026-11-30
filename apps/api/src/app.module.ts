@@ -14,7 +14,6 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
-import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -26,7 +25,6 @@ import { UsersModule } from './users/users.module.js';
       exclude: ['/api{/*path}'],
     }),
     AuthModule,
-    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],

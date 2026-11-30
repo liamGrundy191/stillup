@@ -32,6 +32,13 @@ describe('SessionsService', () => {
     expect(await service.create('u1')).not.toBe(await service.create('u1'));
   });
 
+  it('deletes a session by the hash of its token', async () => {
+    await service.delete('abc');
+    expect(session.deleteMany).toHaveBeenCalledWith({
+      where: { tokenHash: createHash('sha256').update('abc').digest('hex') },
+    });
+  });
+
   it('looks a session up by hash and only if it has not expired', async () => {
     session.findUnique.mockResolvedValue(null);
     expect(await service.findUser('abc')).toBeNull();
