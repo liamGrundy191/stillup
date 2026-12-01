@@ -15,6 +15,7 @@ model User {
   passwordHash String
   createdAt    DateTime  @default(now())
   sessions     Session[]
+  monitors     Monitor[]
 }
 
 model Session {
@@ -26,4 +27,28 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+enum MonitorStatus {
+  UP
+  DOWN
+  PENDING
+}
+
+model Monitor {
+  id                String        @id @default(cuid())
+  name              String
+  url               String
+  checkEverySeconds Int           @default(60)
+  timeoutSeconds    Int           @default(10)
+  active            Boolean       @default(true)
+  failures          Int           @default(0)
+  toCheckOn         DateTime      @default(now())
+  status            MonitorStatus @default(PENDING)
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId            String
+  createdAt         DateTime      @default(now())
+
+  @@unique([userId, name])
+  @@index([active, toCheckOn])
 }

@@ -5,7 +5,7 @@ import {
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import cookieParser from 'cookie-parser';
@@ -13,6 +13,8 @@ import { join } from 'node:path';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { MonitorsModule } from './monitors/monitors.module.js';
+import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -25,9 +27,14 @@ import { PrismaModule } from './prisma/prisma.module.js';
       exclude: ['/api{/*path}'],
     }),
     AuthModule,
+    MonitorsModule,
   ],
   controllers: [AppController],
-  providers: [AppService, { provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],
+  providers: [
+    AppService,
+    { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
+    { provide: APP_FILTER, useClass: PrismaExceptionFilter },
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

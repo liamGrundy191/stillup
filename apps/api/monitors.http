@@ -1,0 +1,51 @@
+# REST Client: log in with auth.http first so the session cookie is set, then run top to bottom.
+@base = http://localhost:3000/api/monitors
+
+### Create (201)
+# @name created
+POST {{base}}
+Content-Type: application/json
+
+{ "name": "Example", "url": "https://example.com" }
+
+### List, newest first (200)
+GET {{base}}
+
+### Get one (200)
+GET {{base}}/{{created.response.body.id}}
+
+### Rename and slow down (200)
+PATCH {{base}}/{{created.response.body.id}}
+Content-Type: application/json
+
+{ "name": "Example site", "checkEverySeconds": 300 }
+
+### Pause (200, status back to PENDING)
+PATCH {{base}}/{{created.response.body.id}}
+Content-Type: application/json
+
+{ "active": false }
+
+### Resume (200, due now)
+PATCH {{base}}/{{created.response.body.id}}
+Content-Type: application/json
+
+{ "active": true }
+
+### Duplicate name (409)
+POST {{base}}
+Content-Type: application/json
+
+{ "name": "Example site", "url": "https://example.com" }
+
+### Bad input (400: ftp url, 5 s interval)
+POST {{base}}
+Content-Type: application/json
+
+{ "name": "Bad", "url": "ftp://example.com", "checkEverySeconds": 5 }
+
+### Unknown id (404)
+GET {{base}}/does-not-exist
+
+### Delete (200)
+DELETE {{base}}/{{created.response.body.id}}
