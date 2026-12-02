@@ -24,5 +24,10 @@ Before pushing: `pnpm lint && pnpm typecheck && pnpm test`.
 
 One Railway service serves both the API (`/api`) and the built React app, with a Railway Postgres next to it.
 
-- Build: `pnpm build` · Start: `pnpm start` (runs `prisma migrate deploy`, then the API)
-- Variables: `DATABASE_URL`, `NODE_ENV=production`
+Settings live in [`railway.json`](railway.json):
+
+- Build: `pnpm build` · Pre-deploy: `pnpm db:deploy` (`prisma migrate deploy`) · Start: `pnpm start`
+- Healthcheck: `GET /api`. Traffic switches to a new version only once it answers, and a failed migration never replaces the running version.
+- Variables: `DATABASE_URL=${{Postgres.DATABASE_URL}}` (a reference, not a pasted value) and `NODE_ENV=production` (makes the session cookie `Secure`)
+- A push to `main` deploys once CI passes ("Wait for CI").
+- The API only parses JSON bodies, so a cross-site HTML form can't log a visitor into another account (login CSRF).
