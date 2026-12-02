@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
@@ -15,7 +16,8 @@ describe('Auth (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication<NestExpressApplication>({ bodyParser: false });
+    (app as NestExpressApplication).useBodyParser('json');
     await app.init();
   });
 
@@ -23,6 +25,18 @@ describe('Auth (e2e)', () => {
     await app.get(PrismaService).user.deleteMany({ where: { email } });
     await app.close();
   });
+
+  it.each(['application/x-www-form-urlencoded', 'text/plain'])(
+    'ignores a %s login, so a forged cross-site form cannot start a session',
+    async (type) => {
+      const res = await request(app.getHttpServer())
+        .post('/auth/login')
+        .set('Content-Type', type)
+        .send(`email=${encodeURIComponent(email)}&password=${credentials.password}`)
+        .expect(400);
+      expect(sessionCookie(res)).toBeUndefined();
+    },
+  );
 
   it('rejects me without a session', () =>
     request(app.getHttpServer()).get('/auth/me').expect(401));
