@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { isMonitorable } from '../ssrf/ssrf.js';
 import type { CreateMonitor, UpdateMonitor } from './monitors.schemas.js';
 
 export const publicMonitor = {
@@ -15,11 +16,18 @@ export const publicMonitor = {
 } as const;
 export type PublicMonitor = Prisma.MonitorGetPayload<{ select: typeof publicMonitor }>;
 
+async function assertMonitorable(url: string) {
+  if (!(await isMonitorable(url))) {
+    throw new BadRequestException("This address is private and can't be monitored");
+  }
+}
+
 @Injectable()
 export class MonitorsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(userId: string, input: CreateMonitor) {
+  async create(userId: string, input: CreateMonitor) {
+    await assertMonitorable(input.url);
     return this.prisma.monitor.create({ data: { ...input, userId }, select: publicMonitor });
   }
 
@@ -40,6 +48,7 @@ export class MonitorsService {
     const urlChanged = changes.url !== undefined && changes.url !== current.url;
     const pausing = changes.active === false;
     const resuming = changes.active === true && !current.active;
+    if (urlChanged && changes.url) await assertMonitorable(changes.url);
 
     const data: Prisma.MonitorUncheckedUpdateInput = { ...changes };
     if (urlChanged || pausing) {

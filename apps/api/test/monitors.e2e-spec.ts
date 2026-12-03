@@ -27,6 +27,7 @@ describe('Monitors (e2e)', () => {
     request(app.getHttpServer()).post('/monitors').set('Cookie', cookie).send(body);
 
   beforeAll(async () => {
+    process.env.SSRF_ALLOW_HOSTS = '';
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
     await app.init();
@@ -84,13 +85,36 @@ describe('Monitors (e2e)', () => {
     expect(res.body.message).toContainEqual(expect.stringMatching(new RegExp(`^${field}: \\w`)));
   });
 
+  it.each(['https://Example.COM/Path?q=1', 'https://a-b.example.co.uk', 'https://1.2.3.4'])(
+    'accepts %s',
+    async (url) => {
+      await createMonitor(owner, { name: `ok ${url}`, url }).expect(201);
+    },
+  );
+
   it.each([
-    'https://Example.COM/Path?q=1',
-    'https://a-b.example.co.uk',
-    'https://1.2.3.4',
     'http://localhost:3000/api/demo/flaky',
-  ])('accepts %s', async (url) => {
-    await createMonitor(owner, { name: `ok ${url}`, url }).expect(201);
+    'http://10.0.0.1',
+    'http://169.254.169.254/latest/meta-data',
+    'http://2130706433',
+    'http://[::1]',
+    'http://[::ffff:127.0.0.1]',
+  ])('refuses to monitor the private address %s', async (url) => {
+    await createMonitor(owner, { name: `private ${url}`, url }).expect(400);
+  });
+
+  it('refuses to move an existing monitor to a private address', async () => {
+    const { body } = await createMonitor(owner, {
+      name: 'Moving',
+      url: 'https://1.2.3.4',
+    }).expect(201);
+
+    const res = await request(app.getHttpServer())
+      .patch(`/monitors/${body.id}`)
+      .set('Cookie', owner)
+      .send({ url: 'http://127.0.0.1:5432' })
+      .expect(400);
+    expect(res.body.message).toBe("This address is private and can't be monitored");
   });
 
   it('rejects a duplicate name for the same user with 409, but allows it for another user', async () => {
