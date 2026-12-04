@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ChecksModule } from './checks/checks.module.js';
 import { MonitorsModule } from './monitors/monitors.module.js';
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -28,6 +29,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     }),
     AuthModule,
     MonitorsModule,
+    ChecksModule,
   ],
   controllers: [AppController],
   providers: [

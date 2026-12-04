@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { ChecksService } from '../src/checks/checks.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('Monitors (e2e)', () => {
@@ -28,7 +29,10 @@ describe('Monitors (e2e)', () => {
 
   beforeAll(async () => {
     process.env.SSRF_ALLOW_HOSTS = '';
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(ChecksService)
+      .useValue({})
+      .compile();
     app = moduleRef.createNestApplication();
     await app.init();
     owner = await register(emails[0]);
