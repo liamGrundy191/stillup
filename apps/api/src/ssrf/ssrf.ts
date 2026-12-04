@@ -17,6 +17,8 @@ const blockedRanges: [string, number, 'ipv4' | 'ipv6'][] = [
   ['fe80::', 10, 'ipv6'],
 ];
 
+const CONNECT_TIMEOUT_MS = 31_000;
+
 const blockList = new BlockList();
 for (const [network, prefix, type] of blockedRanges) blockList.addSubnet(network, prefix, type);
 
@@ -52,7 +54,7 @@ const safeLookup: LookupFunction = (hostname, options, callback) => {
   });
 };
 
-const connect = buildConnector({ lookup: safeLookup });
+const connect = buildConnector({ lookup: safeLookup, timeout: CONNECT_TIMEOUT_MS });
 
 export const ssrfSafeAgent = new Agent({
   connect: (options, callback) => {

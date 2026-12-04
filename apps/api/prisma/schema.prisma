@@ -48,7 +48,22 @@ model Monitor {
   user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId            String
   createdAt         DateTime      @default(now())
+  checks            Check[]
 
   @@unique([userId, name])
   @@index([active, toCheckOn])
+}
+
+model Check {
+  id             String   @id @default(cuid())
+  monitor        Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  monitorId      String
+  ranAt          DateTime @default(now())
+  success        Boolean
+  statusCode     Int?
+  responseTimeMs Int?
+  error          String?
+
+  @@index([ranAt])
+  @@index([monitorId, ranAt])
 }
