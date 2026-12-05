@@ -51,12 +51,25 @@ export class MonitorsService {
     if (urlChanged && changes.url) await assertMonitorable(changes.url);
 
     const data: Prisma.MonitorUncheckedUpdateInput = { ...changes };
+    if (urlChanged || resuming) {
+      data.toCheckOn = new Date();
+    }
     if (urlChanged || pausing) {
       data.status = 'PENDING';
       data.failures = 0;
-    }
-    if (urlChanged || resuming) {
-      data.toCheckOn = new Date();
+      const results = await this.prisma.$transaction([
+        this.prisma.monitor.update({ where: { id, userId }, data, select: publicMonitor }),
+        this.prisma.incident.updateMany({
+          where: {
+            monitorId: id,
+            resolvedAt: null,
+          },
+          data: {
+            resolvedAt: new Date(),
+          },
+        }),
+      ]);
+      return results[0];
     }
 
     return this.prisma.monitor.update({ where: { id, userId }, data, select: publicMonitor });

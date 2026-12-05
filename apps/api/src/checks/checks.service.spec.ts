@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BlockedAddressError } from '../ssrf/ssrf.js';
-import { checkMonitor, describeError } from './checks.service.js';
+import { checkMonitor, decide, describeError } from './checks.service.js';
 
 describe('describeError', () => {
   const failed = (cause: unknown) => new TypeError('fetch failed', { cause });
@@ -18,6 +18,62 @@ describe('describeError', () => {
     ['something that is not an error', 'nope', 'Unknown error'],
   ])('describes %s', (_, error, expected) => {
     expect(describeError(error)).toBe(expected);
+  });
+});
+
+describe('decide', () => {
+  it.each([
+    [0, { failures: 0, status: 'UP', incident: 'resolve' }],
+    [1, { failures: 0, status: 'UP', incident: 'resolve' }],
+    [7, { failures: 0, status: 'UP', incident: 'resolve' }],
+  ])('a success after %i failures resets to UP and resolves', (before, expected) => {
+    expect(decide(before, true)).toEqual(expected);
+  });
+
+  it.each([
+    [0, { failures: 1, status: undefined, incident: 'none' }],
+    [1, { failures: 2, status: undefined, incident: 'none' }],
+    [2, { failures: 3, status: 'DOWN', incident: 'open' }],
+    [3, { failures: 4, status: undefined, incident: 'none' }],
+    [4, { failures: 5, status: undefined, incident: 'none' }],
+  ])('a failure after %i failures', (before, expected) => {
+    expect(decide(before, false)).toEqual(expected);
+  });
+
+  const run = (results: boolean[], status = 'PENDING') => {
+    let failures = 0;
+    const incidents: string[] = [];
+    for (const success of results) {
+      const decision = decide(failures, success);
+      failures = decision.failures;
+      status = decision.status ?? status;
+      if (decision.incident === 'open') incidents.push('open');
+    }
+    return { failures, status, opened: incidents.length };
+  };
+
+  it('a streak broken by a success never opens an incident', () => {
+    expect(run([false, false, true, false, false])).toEqual({
+      failures: 2,
+      status: 'UP',
+      opened: 0,
+    });
+  });
+
+  it('a brand-new monitor whose first check fails stays PENDING', () => {
+    expect(run([false])).toMatchObject({ status: 'PENDING', opened: 0 });
+  });
+
+  it('a long outage opens exactly one incident', () => {
+    expect(run([false, false, false, false, false])).toEqual({
+      failures: 5,
+      status: 'DOWN',
+      opened: 1,
+    });
+  });
+
+  it('an UP monitor stays UP through two failures', () => {
+    expect(run([true, false, false])).toMatchObject({ status: 'UP', opened: 0 });
   });
 });
 
@@ -59,7 +115,7 @@ describe('checkMonitor', () => {
   });
 
   const check = (path: string, timeoutSeconds = 5) =>
-    checkMonitor({ id: 'm1', url: `${base}${path}`, timeoutSeconds });
+    checkMonitor({ id: 'm1', url: `${base}${path}`, timeoutSeconds, failures: 0 });
 
   it('reports a 200 as up with a response time', async () => {
     const result = await check('/ok');
