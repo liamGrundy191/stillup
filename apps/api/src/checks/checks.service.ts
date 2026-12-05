@@ -1,13 +1,36 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { Prisma, type Check, type Monitor } from '../generated/prisma/client.js';
+import {
+  Prisma,
+  type Check,
+  type Monitor,
+  type MonitorStatus,
+} from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { BlockedAddressError, safeFetch } from '../ssrf/ssrf.js';
 
-type DueMonitor = Pick<Monitor, 'id' | 'url' | 'timeoutSeconds'>;
+type DueMonitor = Pick<Monitor, 'id' | 'url' | 'timeoutSeconds' | 'failures'>;
 type CheckType = Pick<Check, 'ranAt' | 'success' | 'statusCode' | 'error' | 'responseTimeMs'>;
 const MAX_REDIRECTS = 5;
 const CLAIM_LIMIT = 100;
+const MAX_FAILURES = 3;
+
+type Decision = {
+  failures: number;
+  status: MonitorStatus | undefined;
+  incident: 'open' | 'resolve' | 'none';
+};
+
+export function decide(failuresBefore: number, success: boolean): Decision {
+  if (success) {
+    return { failures: 0, status: 'UP', incident: 'resolve' };
+  }
+  const failures = failuresBefore + 1;
+  if (failures === MAX_FAILURES) {
+    return { failures, status: 'DOWN', incident: 'open' };
+  }
+  return { failures, status: undefined, incident: 'none' };
+}
 
 export function describeError(error: unknown): string {
   if (!(error instanceof Error)) return 'Unknown error';
@@ -70,6 +93,30 @@ export async function checkMonitor(monitor: DueMonitor): Promise<CheckType> {
   }
 }
 
+export async function handleIncident(
+  tx: Prisma.TransactionClient,
+  monitorId: string,
+  incident: Decision['incident'],
+  result: CheckType,
+) {
+  if (incident === 'resolve') {
+    await tx.incident.updateMany({
+      where: { monitorId, resolvedAt: null },
+      data: { resolvedAt: result.ranAt },
+    });
+  } else if (incident === 'open') {
+    const lastChecks = await tx.check.findMany({
+      select: { ranAt: true },
+      where: { monitorId },
+      orderBy: { ranAt: 'desc' },
+      take: MAX_FAILURES,
+    });
+    await tx.incident.create({
+      data: { monitorId, cause: result.error!, startedAt: lastChecks.pop()!.ranAt },
+    });
+  }
+}
+
 @Injectable()
 export class ChecksService {
   private running = false;
@@ -87,21 +134,20 @@ export class ChecksService {
       LIMIT ${CLAIM_LIMIT}
       FOR UPDATE SKIP LOCKED
     )
-    RETURNING id, url, "timeoutSeconds"`;
+    RETURNING id, url, failures ,"timeoutSeconds"`;
   }
 
   private async recordCheckResult(result: CheckType, monitor: DueMonitor) {
+    const decision = decide(monitor.failures, result.success);
     try {
-      await this.prisma.$transaction([
-        this.prisma.monitor.update({
+      await this.prisma.$transaction(async (tx) => {
+        await tx.monitor.update({
           where: { id: monitor.id, active: true, url: monitor.url },
-          data: {
-            failures: result.success ? 0 : { increment: 1 },
-            status: result.success ? 'UP' : 'DOWN',
-          },
-        }),
-        this.prisma.check.create({ data: { ...result, monitorId: monitor.id } }),
-      ]);
+          data: { failures: decision.failures, status: decision.status },
+        });
+        await tx.check.create({ data: { ...result, monitorId: monitor.id } });
+        await handleIncident(tx, monitor.id, decision.incident, result);
+      });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') return;
       this.logger.error(error);

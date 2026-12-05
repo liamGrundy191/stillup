@@ -49,6 +49,7 @@ model Monitor {
   userId            String
   createdAt         DateTime      @default(now())
   checks            Check[]
+  incidents         Incident[]
 
   @@unique([userId, name])
   @@index([active, toCheckOn])
@@ -66,4 +67,15 @@ model Check {
 
   @@index([ranAt])
   @@index([monitorId, ranAt])
+}
+
+model Incident {
+  id         String    @id @default(cuid())
+  monitor    Monitor   @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  monitorId  String
+  startedAt  DateTime
+  resolvedAt DateTime?
+  cause      String
+
+  @@index([monitorId, startedAt])
 }
